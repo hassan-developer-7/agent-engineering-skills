@@ -1,0 +1,13 @@
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+
+# Logs & environment files
+*.log
+.env
+.env.*
+
+# Local scratch outputs
+*.tmp
