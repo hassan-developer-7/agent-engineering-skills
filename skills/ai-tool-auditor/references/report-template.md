@@ -1,6 +1,6 @@
 # AI Tool Audit Report Template
 
-Version: 0.2.0
+Version: 1.0.0
 
 Use the following structure for every applicable audit.
 

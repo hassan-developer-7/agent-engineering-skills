@@ -1,6 +1,6 @@
 # AI Tool Security Rubric
 
-Version: 0.2.0
+Version: 1.0.0
 
 Evaluate controls against actual reachable behavior, not the presence
 of particular libraries, patterns, or configuration names.
