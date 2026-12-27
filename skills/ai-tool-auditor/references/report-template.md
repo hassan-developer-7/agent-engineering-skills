@@ -124,7 +124,7 @@ Order findings by severity, then practical impact.
 
 If none are confirmed, state:
 
-"No confirmed vulnerabilities were identified within the inspected
+"No confirmed control failures were identified within the inspected
 scope. See the verification gaps and coverage limitations."
 
 Repeat the following block for each distinct root cause.
@@ -158,7 +158,7 @@ Repeat the following block for each distinct root cause.
 and framework behavior inspected. Explain why they do not prevent
 the confirmed weakness.]
 
-**Abuse scenario**
+**Failure mode**
 
 - Actor: [required identity or access]
 - Preconditions: [necessary conditions]
@@ -212,7 +212,7 @@ Repeat for each unresolved material gap.
 
 Status: NOT_VERIFIED
 
-Do not assign vulnerability severity to an unconfirmed candidate.
+Do not assign finding severity to an unconfirmed candidate.
 
 ## 7. Release conditions
 
@@ -237,14 +237,14 @@ For DIFF mode, distinguish:
 - Pre-existing blockers.
 - Blockers with unresolved change attribution.
 
-Do not present a pre-existing vulnerability as a new regression.
+Do not present a pre-existing finding as a new regression.
 
 ## 8. Audit limitations
 
 State explicitly:
 
 - This audit used static, read-only inspection.
-- No application code, tests, or live exploits were executed.
+- No application code, tests, or runtime probes were executed.
 - Proposed fixes were not applied.
 - Findings and PASS statuses are limited to inspected evidence.
 - Runtime or deployment guarantees not established by available

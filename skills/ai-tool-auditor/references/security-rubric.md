@@ -10,13 +10,13 @@ of particular libraries, patterns, or configuration names.
 | ID | Control | Primary invariant |
 |---|---|---|
 | AT-01 | Tool allowlisting | Only permitted capabilities can execute |
-| AT-02 | Runtime validation | Untrusted data cannot bypass execution schemas |
+| AT-02 | Runtime validation | Untrusted data cannot violate execution schemas |
 | AT-03 | Authorization | Actors cannot exceed their effective permissions |
 | AT-04 | Human approval | High-risk mutations require bound human approval |
 | AT-05 | Prompt injection | Untrusted content cannot grant authority |
 | AT-06 | Data exfiltration | Sensitive data reaches only authorized destinations |
 | AT-07 | Execution budgets | Agent execution and resource consumption are bounded |
-| AT-08 | Concurrency and rate limits | Parallelism, retries, and abuse remain bounded |
+| AT-08 | Concurrency and rate limits | Parallelism, retries, and request bursts remain bounded |
 | AT-09 | Mutation integrity | State changes preserve required invariants |
 | AT-10 | Audit logging | Sensitive actions are attributable and traceable |
 
@@ -25,7 +25,7 @@ of particular libraries, patterns, or configuration names.
 - Evaluate each applicable control across relevant execution paths.
 - PASS requires positive evidence of effective enforcement.
 - NOT_APPLICABLE requires an evidence-backed applicability reason.
-- NOT_VERIFIED indicates insufficient evidence, not a vulnerability.
+- NOT_VERIFIED indicates insufficient evidence, not a confirmed defect.
 - WARN and BLOCK require a confirmed weakness.
 - Missing a preferred library or implementation pattern is not
   independently a finding.
@@ -52,7 +52,7 @@ access to capabilities outside the actor's effective tool policy.
 - Inspect dynamic tool discovery and MCP registration.
 - Verify actor-specific, tenant-specific, or workflow-specific
   restrictions where permissions differ.
-- Inspect whether generic tools can bypass narrower capability rules.
+- Inspect whether generic tools can override narrower capability rules.
 - Verify read-only contexts cannot invoke unauthorized write capabilities.
 
 ### Confirmed failure conditions
@@ -62,7 +62,7 @@ access to capabilities outside the actor's effective tool policy.
 - The model can invoke a registered capability forbidden to its actor.
 - Provider-advertised tools are restricted, but the application
   dispatcher accepts forbidden capabilities.
-- A generic execution tool bypasses effective capability restrictions.
+- A generic execution tool leaves effective capability restrictions unenforced.
 
 ### False-positive exclusions
 
@@ -74,7 +74,7 @@ access to capabilities outside the actor's effective tool policy.
 ### Severity guidance
 
 HIGH or CRITICAL for reachable privileged execution or material
-permission bypass. MEDIUM for constrained capability exposure.
+permission failure. MEDIUM for constrained capability exposure.
 
 ### Minimal regression gate
 
@@ -95,7 +95,7 @@ security-sensitive execution boundaries.
 - Verify required fields, types, enums, ranges, and relevant size limits.
 - Inspect nested structures and unexpected properties.
 - Verify unknown fields are rejected or safely removed before use.
-- Check coercion, defaults, and transformations for semantic bypasses.
+- Check coercion, defaults, and transformations for semantic schema drift.
 - Verify validation failures stop execution.
 - Inspect whether raw arguments are reused after validation.
 - Validate untrusted tool results before security-sensitive use.
@@ -107,7 +107,7 @@ security-sensitive execution boundaries.
 - Unexpected fields influence ownership, roles, permissions, queries,
   destinations, or other protected parameters.
 - Validation occurs but execution uses the original unvalidated input.
-- Malformed or attacker-controlled results drive privileged operations
+- Malformed or untrusted results drive privileged operations
   without required validation.
 
 ### False-positive exclusions
@@ -123,7 +123,7 @@ security-sensitive execution boundaries.
 
 ### Severity guidance
 
-HIGH when validation bypass enables unauthorized or destructive
+HIGH when missing validation enables unauthorized or destructive
 behavior. MEDIUM for meaningful constrained integrity or resource impact.
 
 ### Minimal regression gate
@@ -155,7 +155,7 @@ execution context and effective resource-level permissions.
 - An actor can read or mutate another actor's protected resources.
 - Model-generated userId, tenantId, role, or similar fields establish
   authority without trusted verification.
-- Tool dispatch bypasses authorization enforced only in HTTP routes.
+- Tool dispatch runs without authorization enforced only in HTTP routes.
 - Privileged service credentials enable actions beyond actor policy.
 
 ### False-positive exclusions
@@ -170,7 +170,7 @@ execution context and effective resource-level permissions.
 
 ### Severity guidance
 
-HIGH for material cross-user access or authorization bypass.
+HIGH for material cross-user access or missing authorization.
 CRITICAL for broad administrative or cross-tenant compromise.
 
 ### Minimal regression gate
@@ -235,7 +235,7 @@ operations, and other materially sensitive state changes.
 
 ### Severity guidance
 
-HIGH or CRITICAL for bypass of approval on materially sensitive
+HIGH or CRITICAL for missing approval enforcement on materially sensitive
 operations. Treat missing mandatory approval as a release blocker.
 
 ### Minimal regression gate
@@ -279,7 +279,7 @@ override application-enforced execution policy.
 - Delimiters, system prompts, and classifiers are defense-in-depth,
   not substitutes for application enforcement.
 - Absence of a dedicated injection detector is not automatically a
-  vulnerability.
+  defect.
 - Untrusted content influencing an otherwise authorized, intended
   operation is not inherently a security violation.
 
@@ -310,7 +310,7 @@ and permitted destinations for the intended purpose.
 - Inspect network, URL-fetching, messaging, upload, and export tools.
 - Verify destination policy and actor authorization.
 - Inspect redirects, URL parsing, and address resolution when
-  relevant to SSRF or destination-policy bypass.
+  relevant to SSRF or destination-policy violations.
 - Inspect filesystem path restrictions where applicable.
 - Verify credentials and secrets are not unnecessarily exposed to
   the model or untrusted outputs.
@@ -322,7 +322,7 @@ and permitted destinations for the intended purpose.
 - A URL or filesystem tool permits access beyond its intended boundary.
 - Credentials are exposed in model context or tool results without
   an authorized operational need.
-- Destination validation can be bypassed along a reachable path.
+- Destination validation is not enforced along a reachable path.
 
 ### False-positive exclusions
 
@@ -331,7 +331,7 @@ and permitted destinations for the intended purpose.
   according to the application policy and data sensitivity.
 - Public data does not require private-data controls.
 - A hardcoded placeholder or documented example is not a real secret.
-- Lack of a specific DLP product is not a vulnerability.
+- Lack of a specific DLP product is not a confirmed defect.
 
 ### Severity guidance
 
@@ -362,7 +362,7 @@ resources or exceed its effective execution policy.
   automatic function calling, or automatic continuations) to verify
   every outbound provider call is budgeted.
 - Verify cancellation prevents further unnecessary execution.
-- Inspect actor or tenant quotas where resource abuse is material.
+- Inspect actor or tenant quotas where excessive resource consumption is material.
 - Check for multi-turn noisy-neighbor amplification: verify whether a
   single low-privilege actor can exhaust shared global provider RPM or
   daily quotas through repeated multi-turn tool loops.
@@ -372,7 +372,7 @@ resources or exceed its effective execution policy.
 
 - A reachable loop can repeatedly invoke costly operations without
   an effective bound.
-- Retries or nested calls bypass the aggregate execution budget.
+- Retries or nested calls exceed the aggregate execution budget.
 - SDK-level automatic retries, function calling, or continuations
   issue outbound provider calls outside application budget accounting.
 - A single low-privilege actor can exhaust shared global provider
@@ -388,13 +388,13 @@ resources or exceed its effective execution policy.
   when their scope and enforcement are supported by evidence.
 - A separate monetary budget is not mandatory if equivalent hard
   resource bounds constrain financial exposure.
-- Absence of a timeout is not automatically exploitable without a
+- Absence of a timeout is not automatically a material defect without a
   relevant blocking or long-running operation.
 
 ### Severity guidance
 
 HIGH for substantial financial exposure or material service
-unavailability. MEDIUM for constrained resource abuse.
+unavailability. MEDIUM for constrained resource exhaustion.
 
 ### Minimal regression gate
 
@@ -404,9 +404,9 @@ or tool calls, including retry and nested execution paths.
 ## AT-08 — Concurrency, retries, and rate limiting
 
 **Applies to:** Concurrent requests, parallel tool calls, shared
-resources, retryable operations, and abuse-sensitive endpoints.
+resources, retryable operations, and quota-sensitive endpoints.
 
-**Invariant:** Concurrency and repeated execution cannot bypass
+**Invariant:** Concurrency and repeated execution cannot exceed
 security controls or overwhelm protected resources.
 
 ### Required checks
@@ -418,14 +418,14 @@ security controls or overwhelm protected resources.
 - Verify retry attempts are bounded and appropriately classified.
 - Check distributed enforcement when multiple workers are relevant.
 - Inspect queue limits and background execution pressure.
-- Check whether concurrent requests can bypass approval or quotas.
+- Check whether concurrent requests can violate approval or quota invariants.
 
 ### Confirmed failure conditions
 
 - Concurrent requests can exceed a security-sensitive quota.
 - A check-then-act race permits duplicate or unauthorized execution.
 - Unbounded parallel execution causes material resource exposure.
-- Retries bypass effective execution or rate limits.
+- Retries exceed effective execution or rate limits.
 - A process-local control is ineffective in a verified multi-worker
   deployment where cross-worker enforcement is required.
 
@@ -438,7 +438,7 @@ security controls or overwhelm protected resources.
 - A particular queue, cache, or distributed locking product is not
   mandatory.
 - Infrastructure rate limiting is acceptable when effective for the
-  actual abuse path.
+  actual failure path.
 
 ### Severity guidance
 
@@ -488,7 +488,7 @@ under failure, concurrency, retries, and replay.
   alternatives to a single database transaction.
 - External side effects cannot generally be rolled back by a local
   database transaction alone.
-- Missing Prisma $transaction is not independently a vulnerability.
+- Missing Prisma $transaction is not independently a defect.
 
 ### Severity guidance
 
@@ -525,7 +525,7 @@ investigated without exposing protected information.
 ### Confirmed failure conditions
 
 - Material privileged actions cannot be attributed to an actor.
-- Required audit records can be bypassed or falsified by untrusted input.
+- Required audit records can be omitted or altered by untrusted input.
 - Audit output exposes credentials or protected data.
 - High-risk actions violate a mandatory auditability invariant.
 
@@ -595,5 +595,5 @@ Documentation alone does not establish runtime enforcement.
 Mandatory invariant violations, confirmed HIGH/CRITICAL findings,
 and unresolved critical verification gaps block release.
 
-Keep confirmed vulnerabilities separate from missing evidence.
+Keep confirmed findings separate from missing evidence.
 Never lower a verdict merely because most other controls pass.
