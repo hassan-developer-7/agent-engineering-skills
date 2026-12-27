@@ -1,6 +1,6 @@
 # AI Tool Security Rubric
 
-Version: 0.1.0
+Version: 0.2.0
 
 Evaluate controls against actual reachable behavior, not the presence
 of particular libraries, patterns, or configuration names.
@@ -358,8 +358,14 @@ resources or exceed its effective execution policy.
 - Verify request and tool timeouts where needed.
 - Inspect model token limits and applicable cost controls.
 - Check aggregate limits across nested calls, retries, and parallelism.
+- Inspect SDK-level hidden request loops (such as automatic retries,
+  automatic function calling, or automatic continuations) to verify
+  every outbound provider call is budgeted.
 - Verify cancellation prevents further unnecessary execution.
 - Inspect actor or tenant quotas where resource abuse is material.
+- Check for multi-turn noisy-neighbor amplification: verify whether a
+  single low-privilege actor can exhaust shared global provider RPM or
+  daily quotas through repeated multi-turn tool loops.
 - Verify budget exhaustion prevents additional protected work.
 
 ### Confirmed failure conditions
@@ -367,6 +373,11 @@ resources or exceed its effective execution policy.
 - A reachable loop can repeatedly invoke costly operations without
   an effective bound.
 - Retries or nested calls bypass the aggregate execution budget.
+- SDK-level automatic retries, function calling, or continuations
+  issue outbound provider calls outside application budget accounting.
+- A single low-privilege actor can exhaust shared global provider
+  quotas via multi-turn amplification because per-actor provider-call
+  or daily caps are missing.
 - Untrusted input can trigger materially excessive resource use.
 - A configured limit is not enforced on the relevant execution path.
 

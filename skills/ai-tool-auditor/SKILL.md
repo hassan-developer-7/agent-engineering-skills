@@ -222,8 +222,15 @@ Identify:
 - Which capabilities or controls are affected.
 - What evidence would resolve the uncertainty.
 
-An unresolved critical boundary can block release without proving
-that a vulnerability exists.
+An unresolved code-level critical boundary can block release without
+proving that a vulnerability exists.
+
+Distinguish code-level visibility gaps from inherent static-audit
+limits: when code-level controls are positively evidenced as
+fail-closed, uninspectable production environment variables, provider
+account tiers, external deployment topology, or unexecuted runtime
+tests remain NOT_VERIFIED and produce WARN rather than BLOCK, unless
+inspected evidence indicates an active misconfiguration or bypass.
 
 ## 8. Assign statuses and severity
 
@@ -267,14 +274,25 @@ Apply these rules in order:
 BLOCK if:
 
 - Any confirmed CRITICAL or HIGH finding exists.
-- A mandatory security invariant is materially violated, regardless
-  of the assigned severity.
-- A critical security boundary remains NOT_VERIFIED.
+- A confirmed MEDIUM finding materially breaches a direct
+  execution-boundary invariant (such as unauthorized execution,
+  bypassed human approval, unbudgeted or unbounded execution/cost,
+  or corrupted mutation state), regardless of assigned severity.
+- A code-level critical security boundary remains NOT_VERIFIED
+  because the relevant enforcement code, schema, or dynamic tool
+  surface could not be inspected.
 
 WARN if no BLOCK condition exists and:
 
-- Any confirmed non-blocking finding exists.
-- Any applicable non-critical control remains NOT_VERIFIED.
+- Any confirmed non-blocking finding exists (including MEDIUM
+  observability, audit-detail, or defense-in-depth weaknesses where
+  the underlying execution boundary remains enforced and no secrets
+  are exposed).
+- Any applicable non-critical control remains NOT_VERIFIED, or a
+  critical boundary's only remaining gap is an inherent static-audit
+  limitation (such as uninspectable production environment values,
+  provider account settings, deployment replica count, or unexecuted
+  runtime tests) while code-level controls are fail-closed.
 - Material limitations prevent a complete audit.
 
 PASS only if:
@@ -292,7 +310,7 @@ Critical boundaries include, where applicable:
 - Tool execution authorization.
 - Tenant and resource isolation.
 - High-risk mutation approval.
-- Sensitive data access and outbound destinations.
+- Sensitive data access and code-level outbound destinations.
 - Privileged command or filesystem execution.
 - Execution limits for materially expensive or unbounded operations.
 - Integrity of high-impact mutations.
